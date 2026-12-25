@@ -4,6 +4,7 @@
   @include page-grid;
 
   padding-left: $padding-tablet;
+  margin-top: 56px;
   margin-bottom: 57px;
 
   @include on-tablet {
