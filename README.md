@@ -13,8 +13,9 @@ A React and TypeScript storefront frontend for phones, tablets and accessories.
 ## Features
 
 - Product categories and detail pages with variant selection.
-- URL-based sorting and pagination.
-- Cart quantities and favourites persisted in localStorage.
+- Sorting, page size and page number live in the URL (`#/phones?sort=cheapest&perPage=8&page=3`), so a view can be shared, reloaded and reached with the back button. Invalid values fall back to defaults.
+- Cart quantities and favourites persisted in localStorage; damaged saved data is ignored.
+- Usable by keyboard: native selects, labelled icon buttons, colour and capacity variants as links.
 - Reusable product cards and responsive SCSS layouts.
 
 ## Stack and structure
@@ -38,7 +39,7 @@ npm ci
 npm start
 ```
 
-`npm run build` creates the production build. This project uses an older Create React App toolchain; dependency installation and builds should be checked in the intended Node environment before deployment.
+`npm run build` creates the production build, `npm test` runs the tests. The project uses the older Create React App toolchain; the build was last checked with Node 22.
 
 ## Scope
 
@@ -46,4 +47,4 @@ Learning / portfolio frontend, not a live shop. Product data comes from static J
 
 ## Engineering discussion
 
-The cart slice maintains quantities and total count; reducers persist cart state to localStorage. URL parameters make category views shareable. A useful next improvement is moving storage side effects out of reducers and validating saved data before loading it.
+Cart and favourites reducers are pure: a store subscription writes changes to localStorage, and saved data is validated when it is loaded. The URL is the only source of sorting and pagination state. The product data ships with the app, so the demo does not depend on another site. Jest tests cover the cart, saved data and URL parameters (`npm test`). A useful next step is moving from Create React App to Vite.

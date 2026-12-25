@@ -1,42 +1,25 @@
 import { Link } from 'react-router-dom';
 import './ShoppingCartPage.scss';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { CartItem } from '../../components/CartItem';
-import { useLocalStorage } from '../../services/getLocalStorage';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { setCart } from '../../features/cart';
+import { clearCart, selectCartCount } from '../../features/cart';
 import { Gadget } from '../../types/Gadget';
-import { CartProduct } from '../../types/CartProduct';
 import { Loader } from '../../components/Loader';
 import { init } from '../../features/productSlice';
 
 export const ShoppingCartPage = () => {
-  // eslint-disable-next-line max-len, prettier/prettier
-  const [storedCart, setStoredCart] = useLocalStorage<CartProduct[]>(
-    'cart',
-    [],
-  );
   const dispatch = useAppDispatch();
-  const { products: cartItems, totalCount } = useAppSelector(
-    state => state.cart,
-  );
+  const cartItems = useAppSelector(state => state.cart.products);
+  const totalCount = useAppSelector(selectCartCount);
+  const [ordered, setOrdered] = useState(false);
   const { items: allProducts, loading } = useAppSelector(
     state => state.products,
   );
 
   useEffect(() => {
-    if (!!storedCart.length) {
-      dispatch(setCart(storedCart));
-    }
-  }, [dispatch, storedCart]);
-
-  useEffect(() => {
     dispatch(init());
   }, [dispatch]);
-
-  useEffect(() => {
-    setStoredCart(cartItems);
-  }, [cartItems, setStoredCart]);
 
   const cartProducts = cartItems
     .map(cartItem => {
@@ -50,6 +33,11 @@ export const ShoppingCartPage = () => {
     (acc, product) => acc + product.price * product.count,
     0,
   );
+
+  const checkout = () => {
+    dispatch(clearCart());
+    setOrdered(true);
+  };
 
   return (
     <div className="container">
@@ -74,8 +62,12 @@ export const ShoppingCartPage = () => {
                 ))
               ) : (
                 <>
-                  <p className="cart__content--empty">Your cart is empty</p>
-                  <img src="img/cart-is-empty.png" alt="cart-is-empty" />
+                  <p className="cart__content--empty" role="status">
+                    {ordered
+                      ? 'Demo order placed. Nothing was charged or sent.'
+                      : 'Your cart is empty'}
+                  </p>
+                  <img src="img/cart-is-empty.png" alt="" />
                 </>
               )}
             </>
@@ -87,7 +79,11 @@ export const ShoppingCartPage = () => {
             <p className="cart__checkout--info">
               {`Total for ${totalCount} ${totalCount === 1 ? 'item' : 'items'}`}
             </p>
-            <button type="button" className="cart__checkout--btn">
+            <button
+              type="button"
+              className="cart__checkout--btn"
+              onClick={checkout}
+            >
               Checkout
             </button>
           </div>

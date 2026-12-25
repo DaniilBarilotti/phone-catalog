@@ -2,30 +2,17 @@ import { Link } from 'react-router-dom';
 import '../styles/page.scss';
 import { ProductsList } from '../components/ProductsList';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
-import { useLocalStorage } from '../services/getLocalStorage';
 import { useEffect } from 'react';
-import { setFav } from '../features/favorites';
 import { init } from '../features/productSlice';
 
 export const Favorites = () => {
-  const [storedFavs, setStoredFavs] = useLocalStorage<string[]>('favs', []);
   const dispatch = useAppDispatch();
   const favProductIds = useAppSelector(state => state.favorites.products);
   const allProducts = useAppSelector(state => state.products.items);
 
   useEffect(() => {
-    if (!!storedFavs.length) {
-      dispatch(setFav(storedFavs));
-    }
-  }, [dispatch, storedFavs]);
-
-  useEffect(() => {
     dispatch(init());
   }, [dispatch]);
-
-  useEffect(() => {
-    setStoredFavs(favProductIds);
-  }, [favProductIds, setStoredFavs]);
 
   const favoriteProducts = allProducts.filter(product =>
     favProductIds.includes(product.itemId),
@@ -51,9 +38,7 @@ export const Favorites = () => {
         </div>
         <h1 className="selected-cat__title">Favourites</h1>
         <p className="selected-cat__text">
-          {favoriteProducts.length > 1
-            ? `${favoriteProducts.length} items`
-            : `${favoriteProducts.length} item`}
+          {`${favoriteProducts.length} ${favoriteProducts.length === 1 ? 'item' : 'items'}`}
         </p>
         <div className="favorites__box">
           <ProductsList products={favoriteProducts} />

@@ -19,4 +19,10 @@ export const COLOR_MAP: { [key: string]: string } = {
   graphite: '#5c5b57',
   sierrablue: '#9bb5ce',
   pacificblue: '#2e4755',
+  skyblue: '#a7c1d9',
+  starlight: '#f0e5d3',
 };
+
+// The data spells some colours in two ways: "spacegray" and "space gray".
+export const getColorHex = (color: string): string =>
+  COLOR_MAP[color.toLowerCase().replace(/[\s-]+/g, '')] || '#89939a';

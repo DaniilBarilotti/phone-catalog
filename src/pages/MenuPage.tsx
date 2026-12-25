@@ -2,17 +2,14 @@ import { Link, NavLink } from 'react-router-dom';
 import '../styles/menu.scss';
 import { getIconMenuClass, getLinkMenuClass } from '../utils/heplerFunctions';
 import { useAppSelector } from '../app/hooks';
+import { selectCartCount } from '../features/cart';
 import { useEffect, useState } from 'react';
 import classNames from 'classnames';
 
 export const MenuPage = () => {
   const [isVisible, setIsVisible] = useState(false);
   const favProductIds = useAppSelector(state => state.favorites.products);
-  const cartProductIds = useAppSelector(state => state.cart.products);
-  const totalCount = cartProductIds.reduce(
-    (count, product) => count + product.count,
-    0,
-  );
+  const totalCount = useAppSelector(selectCartCount);
 
   useEffect(() => {
     setIsVisible(true);
@@ -29,7 +26,7 @@ export const MenuPage = () => {
           <img src="img/Logo.svg" alt="Logo" />
         </Link>
         <div className="menu__topbar--box topbar-box">
-          <Link to={'/'} className="topbar-box__icon">
+          <Link to="/" className="topbar-box__icon" aria-label="Close menu">
             <svg className="icon icon-close">
               <use href="img/icons.svg#icon-close"></use>
             </svg>
@@ -53,7 +50,11 @@ export const MenuPage = () => {
         </nav>
       </div>
       <div className="menu__shop">
-        <NavLink className={getIconMenuClass} to="/favorites">
+        <NavLink
+          className={getIconMenuClass}
+          to="/favorites"
+          aria-label="Favourites"
+        >
           <svg className="icon icon-user">
             <use href="img/icons.svg#icon-favourites"></use>
           </svg>
@@ -61,7 +62,7 @@ export const MenuPage = () => {
             <span className="icon-count-menu">{favProductIds.length}</span>
           )}
         </NavLink>
-        <NavLink className={getIconMenuClass} to="/cart">
+        <NavLink className={getIconMenuClass} to="/cart" aria-label="Cart">
           <svg className="icon icon-user">
             <use href="img/icons.svg#icon-shopping-bag"></use>
           </svg>

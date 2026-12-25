@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import './ProductDetailsPage.scss';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/scss';
@@ -9,7 +9,7 @@ import { getAccessories, getPhones, getTablets } from '../../services/products';
 import classNames from 'classnames';
 // eslint-disable-next-line max-len
 import { SuggestedProducts } from '../../components/SliderProducts/SuggestedProducts';
-import { COLOR_MAP } from '../../services/colors';
+import { getColorHex } from '../../services/colors';
 import { normalizeColor } from '../../utils/heplerFunctions';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { addFav, removeFav } from '../../features/favorites';
@@ -21,15 +21,13 @@ export const ProductDetailsPage: React.FC = () => {
   const [selectedImage, setSelectedImage] = useState('');
   const [product, setProduct] = useState<Product | null>(null);
   const { productId } = useParams<{ productId: string }>();
-  const [selectedColor, setSelectedColor] = useState<string>('');
-  const [selectedCapacity, setSelectedCapacity] = useState<string>('');
-  const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const favProductIds = useAppSelector(state => state.favorites.products);
   const isAdded = favProductIds.includes(productId || '');
   const cartProductIds = useAppSelector(state => state.cart.products);
   const isActive = cartProductIds.some(item => item.id === productId);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   const addToCart = () => {
     if (productId && !isActive) {
@@ -48,55 +46,48 @@ export const ProductDetailsPage: React.FC = () => {
   };
 
   useEffect(() => {
+    // An answer for a product that is no longer open is ignored.
+    let current = true;
+
     window.scrollTo(0, 0);
-    async function fetchData() {
-      setLoading(true);
-      try {
-        const [phones, tablets, accessories] = await Promise.all([
-          getPhones(),
-          getTablets(),
-          getAccessories(),
-        ]);
+    setLoading(true);
+    setError(false);
 
-        const allProducts = [...phones, ...tablets, ...accessories];
-        const foundProduct = allProducts.find(
-          item => item.id.toLowerCase() === productId?.toLowerCase(),
-        );
-
-        setProduct(foundProduct || null);
-        if (
-          foundProduct &&
-          foundProduct.images &&
-          !!foundProduct.images.length
-        ) {
-          setSelectedImage(foundProduct.images[0]);
+    Promise.all([getPhones(), getTablets(), getAccessories()])
+      .then(lists => {
+        if (!current) {
+          return;
         }
 
-        if (
-          foundProduct &&
-          foundProduct.colorsAvailable &&
-          !!foundProduct.colorsAvailable
-        ) {
-          setSelectedColor(foundProduct.color);
-        }
+        const found = lists
+          .flat()
+          .find(item => item.id.toLowerCase() === productId?.toLowerCase());
 
-        if (
-          foundProduct &&
-          foundProduct.capacityAvailable &&
-          !!foundProduct.capacityAvailable
-        ) {
-          setSelectedCapacity(foundProduct.capacity);
-        }
-      } catch (err) {
-        // eslint-disable-next-line no-console
-        console.log(err);
-      } finally {
-        setLoading(false);
-      }
-    }
+        setProduct(found || null);
+        setSelectedImage(found?.images[0] || '');
+      })
+      .catch(() => current && setError(true))
+      .finally(() => current && setLoading(false));
 
-    fetchData();
+    return () => {
+      current = false;
+    };
   }, [productId]);
+
+  if (loading && !product) {
+    return <Loader />;
+  }
+
+  if (error) {
+    return (
+      <div className="container">
+        <h2 className="page-not-found-title" role="alert">
+          The product could not be loaded. Check your connection and reload the
+          page.
+        </h2>
+      </div>
+    );
+  }
 
   if (!product) {
     return <NotFoundProduct />;
@@ -110,6 +101,7 @@ export const ProductDetailsPage: React.FC = () => {
     colorsAvailable,
     capacityAvailable,
     capacity,
+    color: currentColor,
     priceRegular,
     priceDiscount,
     screen,
@@ -122,25 +114,18 @@ export const ProductDetailsPage: React.FC = () => {
     cell,
   } = product;
 
-  const handleColorChange = (color: string) => {
-    if (product) {
-      const normalizedColor = normalizeColor(color);
-      const newProductId = `${namespaceId}-${capacity}-${normalizedColor}`;
+  const getVariantLink = (cap: string, color: string) =>
+    `/${category}/${namespaceId}-${normalizeColor(cap)}-${normalizeColor(color)}`;
 
-      setSelectedColor(color);
-      navigate(`/${category}/${newProductId}`);
-    }
-  };
-
-  const handleCapChange = (cap: string) => {
-    if (product) {
-      const normalizedColor = normalizeColor(selectedColor);
-      const newProductId = `${namespaceId}-${cap}-${normalizedColor}`;
-
-      setSelectedCapacity(cap);
-      navigate(`/${category}/${newProductId}`);
-    }
-  };
+  const techSpecs = [
+    ['Screen', screen],
+    ['Resolution', resolution],
+    ['Processor', processor],
+    ['RAM', ram],
+    ['Camera', camera],
+    ['Zoom', zoom],
+    ['Cell', cell?.join(', ')],
+  ].filter(([, value]) => value);
 
   return (
     <div className="container">
@@ -209,12 +194,15 @@ export const ProductDetailsPage: React.FC = () => {
                     key={index}
                     className="product-details__swiper--img"
                   >
-                    <img
-                      src={image}
+                    <button
+                      type="button"
+                      className="thumbnail-button"
+                      aria-label={`Show photo ${index + 1}`}
+                      aria-pressed={image === selectedImage}
                       onClick={() => setSelectedImage(image)}
-                      alt={`Thumbnail ${index + 1}`}
-                      className="thumbnail-picture"
-                    />
+                    >
+                      <img src={image} alt="" className="thumbnail-picture" />
+                    </button>
                   </SwiperSlide>
                 ))}
               </Swiper>
@@ -223,35 +211,26 @@ export const ProductDetailsPage: React.FC = () => {
               <div className="product-details__colors">
                 <div className="product-details__colors--box colors-box">
                   <p className="colors-box__title">Available colors</p>
-                  <p className="colors-box__id">ID: 802390</p>
                 </div>
                 <div className="product-details__colors--cont colors-cont">
-                  {colorsAvailable.map((color: string, index: number) => {
-                    const normalizedColor = normalizeColor(color);
-
-                    return (
-                      <div
-                        key={index}
-                        className={classNames('colors-cont__color', {
-                          selected: selectedColor === normalizedColor,
-                        })}
-                        style={{
-                          backgroundColor:
-                            selectedColor === normalizedColor
-                              ? COLOR_MAP[normalizedColor]
-                              : '#3B3E4A',
-                        }}
-                        onClick={() => handleColorChange(color)}
-                      >
-                        <div
-                          className="colors-cont__color--in"
-                          style={{
-                            backgroundColor: COLOR_MAP[normalizedColor],
-                          }}
-                        ></div>
-                      </div>
-                    );
-                  })}
+                  {colorsAvailable.map(color => (
+                    <Link
+                      key={color}
+                      to={getVariantLink(capacity, color)}
+                      replace
+                      title={color}
+                      aria-label={`Colour: ${color}`}
+                      aria-current={color === currentColor || undefined}
+                      className={classNames('colors-cont__color', {
+                        selected: color === currentColor,
+                      })}
+                    >
+                      <span
+                        className="colors-cont__color--in"
+                        style={{ backgroundColor: getColorHex(color) }}
+                      ></span>
+                    </Link>
+                  ))}
                 </div>
               </div>
               <div className="product-details__capacity">
@@ -259,16 +238,18 @@ export const ProductDetailsPage: React.FC = () => {
                   Select capacity
                 </p>
                 <div className="product-details__capacity--box capacity-box">
-                  {capacityAvailable.map((cap: string, index: number) => (
-                    <div
-                      key={index}
+                  {capacityAvailable.map(cap => (
+                    <Link
+                      key={cap}
+                      to={getVariantLink(cap, currentColor)}
+                      replace
+                      aria-current={cap === capacity || undefined}
                       className={classNames('capacity-box__mem', {
-                        'cap-selected': selectedCapacity === cap,
+                        'cap-selected': cap === capacity,
                       })}
-                      onClick={() => handleCapChange(cap)}
                     >
                       {cap}
-                    </div>
+                    </Link>
                   ))}
                 </div>
               </div>
@@ -291,6 +272,10 @@ export const ProductDetailsPage: React.FC = () => {
                     'added-to-fav': isAdded,
                   })}
                   onClick={addToFav}
+                  type="button"
+                  aria-label={
+                    isAdded ? 'Remove from favourites' : 'Add to favourites'
+                  }
                 >
                   <svg
                     className={classNames('icon icon-heart', {
@@ -302,22 +287,15 @@ export const ProductDetailsPage: React.FC = () => {
                 </button>
               </div>
               <ul className="product-details__tech">
-                <li className="product-details__tech--item tech-item">
-                  <p className="tech-item__name">Screen</p>
-                  <p className="tech-item__param">{screen}</p>
-                </li>
-                <li className="product-details__tech--item tech-item">
-                  <p className="tech-item__name">Resolution</p>
-                  <p className="tech-item__param">{resolution}</p>
-                </li>
-                <li className="product-details__tech--item tech-item">
-                  <p className="tech-item__name">Processor</p>
-                  <p className="tech-item__param">{processor}</p>
-                </li>
-                <li className="product-details__tech--item tech-item">
-                  <p className="tech-item__name">RAM</p>
-                  <p className="tech-item__param">{ram}</p>
-                </li>
+                {techSpecs.slice(0, 4).map(([label, value]) => (
+                  <li
+                    key={label}
+                    className="product-details__tech--item tech-item"
+                  >
+                    <p className="tech-item__name">{label}</p>
+                    <p className="tech-item__param">{value}</p>
+                  </li>
+                ))}
               </ul>
             </div>
             <div className="product-details__description">
@@ -339,34 +317,12 @@ export const ProductDetailsPage: React.FC = () => {
             <div className="product-details__tech-specs">
               <h3 className="product-details__tech-specs--title">Tech specs</h3>
               <ul className="product-details__tech-specs--list">
-                <li className="tech-specs-item">
-                  <p className="tech-specs-item__name">Screen</p>
-                  <p className="tech-specs-item__param">{screen}</p>
-                </li>
-                <li className="tech-specs-item">
-                  <p className="tech-specs-item__name">Resolution</p>
-                  <p className="tech-specs-item__param">{resolution}</p>
-                </li>
-                <li className="tech-specs-item">
-                  <p className="tech-specs-item__name">Processor</p>
-                  <p className="tech-specs-item__param">{processor}</p>
-                </li>
-                <li className="tech-specs-item">
-                  <p className="tech-specs-item__name">RAM</p>
-                  <p className="tech-specs-item__param">{ram}</p>
-                </li>
-                <li className="tech-specs-item">
-                  <p className="tech-specs-item__name">Camera</p>
-                  <p className="tech-specs-item__param">{camera}</p>
-                </li>
-                <li className="tech-specs-item">
-                  <p className="tech-specs-item__name">Zoom</p>
-                  <p className="tech-specs-item__param">{zoom}</p>
-                </li>
-                <li className="tech-specs-item">
-                  <p className="tech-specs-item__name">Cell</p>
-                  <p className="tech-specs-item__param">{`${cell[0]}, ${cell[1]}, ${cell[2]}`}</p>
-                </li>
+                {techSpecs.map(([label, value]) => (
+                  <li key={label} className="tech-specs-item">
+                    <p className="tech-specs-item__name">{label}</p>
+                    <p className="tech-specs-item__param">{value}</p>
+                  </li>
+                ))}
               </ul>
             </div>
             <div className="product-details__recomm recommended">

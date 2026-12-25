@@ -1,37 +1,39 @@
-import { useEffect, useState } from 'react';
-import { getProducts } from '../services/products';
 import { Link } from 'react-router-dom';
+import '../styles/page.scss';
 import { ProductsSort } from '../components/ProductsSort';
-import { ProductType } from '../types/ProductType';
+import { useCallback, useEffect, useState } from 'react';
+import { getProducts } from '../services/products';
 import { Gadget } from '../types/Gadget';
+import { ProductType } from '../types/ProductType';
 import { Loader } from '../components/Loader';
 
-export const AccessoriesPage = () => {
-  const [accessories, setAccessories] = useState<Gadget[]>([]);
-  const [loading, setLoading] = useState(false);
+const TITLES = {
+  [ProductType.phones]: 'Mobile phones',
+  [ProductType.tablets]: 'Tablets',
+  [ProductType.accessories]: 'Accessories',
+};
+
+type Props = {
+  category: ProductType;
+};
+
+export const CategoryPage: React.FC<Props> = ({ category }) => {
+  const [items, setItems] = useState<Gadget[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const fetchAccessories = () => {
+  const fetchItems = useCallback(() => {
     setLoading(true);
     setError('');
     getProducts()
-      .then(products => {
-        const filteredAccessories = products.filter(
-          (product: Gadget) => product.category === ProductType.accessories,
-        );
-
-        setAccessories(filteredAccessories);
-      })
-      .catch(err => {
-        // eslint-disable-next-line no-console
-        console.log(err);
-      })
+      .then(products =>
+        setItems(products.filter(product => product.category === category)),
+      )
+      .catch(() => setError('Something went wrong'))
       .finally(() => setLoading(false));
-  };
+  }, [category]);
 
-  useEffect(() => {
-    fetchAccessories();
-  }, []);
+  useEffect(fetchItems, [fetchItems]);
 
   return (
     <div className="container">
@@ -47,36 +49,36 @@ export const AccessoriesPage = () => {
               <use href="img/icons.svg#icon-arrow-right"></use>
             </svg>
           </div>
-          <Link to="/accessories" className="selected-cat__active--name">
-            Accessories
+          <Link to={`/${category}`} className="selected-cat__active--name">
+            {category[0].toUpperCase() + category.slice(1)}
           </Link>
         </div>
-        <h1 className="selected-cat__title">Accessories</h1>
+        <h1 className="selected-cat__title">{TITLES[category]}</h1>
         {error && (
           <>
             <p className="selected-cat__error">{error}</p>
             <button
               type="button"
               className="selected-cat__reload"
-              onClick={fetchAccessories}
+              onClick={fetchItems}
             >
               Reload
             </button>
           </>
         )}
         <p className="selected-cat__text">
-          {!error && !!accessories.length && `${accessories.length} models`}
+          {!error && !!items.length && `${items.length} models`}
         </p>
         {loading ? (
           <Loader />
         ) : (
           <>
-            {!!accessories.length && !error ? (
-              <ProductsSort products={accessories} />
+            {!!items.length && !error ? (
+              <ProductsSort products={items} />
             ) : (
               !error && (
                 <p className="selected-cat__no-product">
-                  There are no accessories yet
+                  {`There are no ${category} yet`}
                 </p>
               )
             )}

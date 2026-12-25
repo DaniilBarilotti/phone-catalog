@@ -1,96 +1,45 @@
-/* eslint-disable prettier/prettier */
-/* eslint-disable max-len */
 /* eslint-disable no-param-reassign */
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { CartProduct } from '../types/CartProduct';
+import { loadCart } from '../services/storage';
 
 type CartState = {
   products: CartProduct[];
-  totalCount: number;
-  error: string;
-};
-
-const initialState: CartState = {
-  products: JSON.parse(localStorage.getItem('cart') || '[]'),
-  totalCount: JSON.parse(localStorage.getItem('cart') || '[]').reduce(
-    (acc: number, item: CartProduct) => acc + item.count,
-    0,
-  ),
-  error: '',
-};
-
-const updateLocalStorageCart = (products: CartProduct[]) => {
-  localStorage.setItem('cart', JSON.stringify(products));
 };
 
 const cartSlice = createSlice({
   name: 'cart',
-  initialState,
+  initialState: (): CartState => ({ products: loadCart() }),
   reducers: {
-    setCart: (state, action: PayloadAction<CartProduct[]>) => {
-      state.products = action.payload;
-      state.totalCount = state.products.reduce(
-        (acc, item) => acc + item.count,
-        0,
-      );
-      updateLocalStorageCart(state.products);
-    },
-    addCart: (state, action: PayloadAction<string>) => {
-      const item = state.products.find(
-        product => product.id === action.payload,
-      );
+    addCart: ({ products }, { payload }: PayloadAction<string>) => {
+      const item = products.find(product => product.id === payload);
 
       if (item) {
         item.count += 1;
       } else {
-        state.products.push({ id: action.payload, count: 1 });
+        products.push({ id: payload, count: 1 });
       }
-
-      state.totalCount += 1;
-      updateLocalStorageCart(state.products);
     },
-    removeCart: (state, action: PayloadAction<string>) => {
-      const item = state.products.find(
-        product => product.id === action.payload,
-      );
+    removeCart: (state, { payload }: PayloadAction<string>) => {
+      const item = state.products.find(product => product.id === payload);
 
       if (item) {
-        state.totalCount -= 1;
         item.count -= 1;
-        if (item.count <= 0) {
-          state.products = state.products.filter(
-            product => product.id !== action.payload,
-          );
-        }
       }
 
-      updateLocalStorageCart(state.products);
+      state.products = state.products.filter(product => product.count > 0);
     },
-    deleteItem: (state, action: PayloadAction<string>) => {
-      const item = state.products.find(
-        product => product.id === action.payload,
-      );
-
-      if (item) {
-        state.totalCount -= item.count;
-      }
-
-      state.products = state.products.filter(
-        product => product.id !== action.payload,
-      );
-      updateLocalStorageCart(state.products);
+    deleteItem: (state, { payload }: PayloadAction<string>) => {
+      state.products = state.products.filter(({ id }) => id !== payload);
     },
     clearCart: state => {
       state.products = [];
-      state.totalCount = 0;
-      updateLocalStorageCart(state.products);
-    },
-    setError: (state, action: PayloadAction<string>) => {
-      state.error = action.payload;
     },
   },
 });
 
+export const selectCartCount = (state: { cart: CartState }) =>
+  state.cart.products.reduce((sum, product) => sum + product.count, 0);
+
 export default cartSlice.reducer;
-export const { setCart, addCart, removeCart, deleteItem, clearCart, setError } =
-  cartSlice.actions;
+export const { addCart, removeCart, deleteItem, clearCart } = cartSlice.actions;

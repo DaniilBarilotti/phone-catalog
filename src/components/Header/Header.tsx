@@ -1,16 +1,13 @@
 import { Link, NavLink } from 'react-router-dom';
 import './Header.scss';
-import React, { useMemo } from 'react';
+import React from 'react';
 import { getIconClass, getLinkClass } from '../../utils/heplerFunctions';
 import { useAppSelector } from '../../app/hooks';
+import { selectCartCount } from '../../features/cart';
 
 export const Header: React.FC = () => {
   const favProductIds = useAppSelector(state => state.favorites.products);
-  const cartProductIds = useAppSelector(state => state.cart.products);
-
-  const totalCount = useMemo(() => {
-    return cartProductIds.reduce((count, product) => count + product.count, 0);
-  }, [cartProductIds]);
+  const totalCount = useAppSelector(selectCartCount);
 
   return (
     <header className="header">
@@ -32,7 +29,11 @@ export const Header: React.FC = () => {
         </NavLink>
       </nav>
       <div className="header__user">
-        <NavLink className={getIconClass} to="/favorites">
+        <NavLink
+          className={getIconClass}
+          to="/favorites"
+          aria-label="Favourites"
+        >
           <svg className="icon icon-user">
             <use href="img/icons.svg#icon-favourites"></use>
           </svg>
@@ -42,7 +43,7 @@ export const Header: React.FC = () => {
             </span>
           )}
         </NavLink>
-        <NavLink className={getIconClass} to="/cart">
+        <NavLink className={getIconClass} to="/cart" aria-label="Cart">
           <svg className="icon icon-user">
             <use href="img/icons.svg#icon-shopping-bag"></use>
           </svg>
@@ -52,7 +53,7 @@ export const Header: React.FC = () => {
         </NavLink>
       </div>
       <div className="header__menu">
-        <Link to={'/menu'} className="header__menu--icon">
+        <Link to="/menu" className="header__menu--icon" aria-label="Menu">
           <svg className="icon icon-menu">
             <use href="img/icons.svg#icon-menu"></use>
           </svg>

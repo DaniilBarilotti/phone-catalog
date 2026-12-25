@@ -147,3 +147,9 @@ img {
   overflow: hidden;
   transition: max-height 0.3s ease-in-out;
 }
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid $button-purple;
+  outline-offset: 2px;
+}

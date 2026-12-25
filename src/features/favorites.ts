@@ -1,36 +1,25 @@
 /* eslint-disable no-param-reassign */
 import { PayloadAction, createSlice } from '@reduxjs/toolkit';
+import { loadFavorites } from '../services/storage';
 
-interface ProductsState {
+type FavoritesState = {
   products: string[];
-}
-
-const initialState: ProductsState = {
-  products: JSON.parse(localStorage.getItem('favs') || '[]'),
-};
-
-const updateLocalStorage = (products: string[]) => {
-  localStorage.setItem('favs', JSON.stringify(products));
 };
 
 const favoritesSlice = createSlice({
   name: 'favorites',
-  initialState,
+  initialState: (): FavoritesState => ({ products: loadFavorites() }),
   reducers: {
-    setFav: (state, action: PayloadAction<string[]>) => {
-      state.products = action.payload;
-      updateLocalStorage(state.products);
+    addFav: ({ products }, { payload }: PayloadAction<string>) => {
+      if (!products.includes(payload)) {
+        products.push(payload);
+      }
     },
-    addFav: (state, action: PayloadAction<string>) => {
-      state.products.push(action.payload);
-      updateLocalStorage(state.products);
-    },
-    removeFav: (state, action: PayloadAction<string>) => {
-      state.products = state.products.filter(id => id !== action.payload);
-      updateLocalStorage(state.products);
+    removeFav: (state, { payload }: PayloadAction<string>) => {
+      state.products = state.products.filter(id => id !== payload);
     },
   },
 });
 
 export default favoritesSlice.reducer;
-export const { addFav, removeFav, setFav } = favoritesSlice.actions;
+export const { addFav, removeFav } = favoritesSlice.actions;

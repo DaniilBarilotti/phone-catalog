@@ -26,12 +26,20 @@ export const SuggestedProducts: React.FC = () => {
       <div className="recommended__header">
         <h3 className="recommended__header--title">You may also like</h3>
         <div className="recommended__header--buttons swiper-btn">
-          <button className="swiper-btn__prev">
+          <button
+            type="button"
+            className="swiper-btn__prev"
+            aria-label="Previous products"
+          >
             <svg className="icon icon-nav">
               <use href="img/icons.svg#icon-arrow-left"></use>
             </svg>
           </button>
-          <button className="swiper-btn__next">
+          <button
+            type="button"
+            className="swiper-btn__next"
+            aria-label="Next products"
+          >
             <svg className="icon icon-nav">
               <use href="img/icons.svg#icon-arrow-right"></use>
             </svg>

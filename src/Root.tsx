@@ -1,10 +1,9 @@
 import { Route, Routes, HashRouter, Navigate } from 'react-router-dom';
 import { HomePage } from './pages/HomePage';
-import { PhonesPage } from './pages/PhonesPage';
+import { CategoryPage } from './pages/CategoryPage';
+import { ProductType } from './types/ProductType';
 import { App } from './App';
 import { NotFoundPage } from './pages/NotFoundPage';
-import { TabletsPage } from './pages/TabletsPage';
-import { AccessoriesPage } from './pages/AccessoriesPage';
 // eslint-disable-next-line max-len
 import { ProductDetailsPage } from './pages/ProductDetailsPage/ProductDetailsPage';
 import { Favorites } from './pages/Favorites';
@@ -22,9 +21,13 @@ export const Root = () => (
           <Route index element={<HomePage />} />
           <Route path="home" element={<Navigate to="/" replace />} />
 
-          <Route path="phones" element={<PhonesPage />} />
-          <Route path="tablets" element={<TabletsPage />} />
-          <Route path="accessories" element={<AccessoriesPage />} />
+          {Object.values(ProductType).map(category => (
+            <Route
+              key={category}
+              path={category}
+              element={<CategoryPage key={category} category={category} />}
+            />
+          ))}
           <Route path="favorites" element={<Favorites />} />
           <Route path="cart" element={<ShoppingCartPage />} />
 

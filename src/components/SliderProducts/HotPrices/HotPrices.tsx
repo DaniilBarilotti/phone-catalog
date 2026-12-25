@@ -29,12 +29,20 @@ export const HotPrices: React.FC = () => {
       <div className="hotprices__header">
         <h3 className="hotprices__header--title">Hot prices</h3>
         <div className="hotprices__header--buttons hotprices-swiper-btn">
-          <button className="hotprices-swiper-btn__prev">
+          <button
+            type="button"
+            className="hotprices-swiper-btn__prev"
+            aria-label="Previous products"
+          >
             <svg className="icon icon-nav">
               <use href="img/icons.svg#icon-arrow-left"></use>
             </svg>
           </button>
-          <button className="hotprices-swiper-btn__next">
+          <button
+            type="button"
+            className="hotprices-swiper-btn__next"
+            aria-label="Next products"
+          >
             <svg className="icon icon-nav">
               <use href="img/icons.svg#icon-arrow-right"></use>
             </svg>

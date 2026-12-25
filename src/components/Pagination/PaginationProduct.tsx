@@ -1,65 +1,56 @@
 import React from 'react';
 import { getNumbers } from '../../utils/heplerFunctions';
 import './PaginationProduct.scss';
-import { NavLink } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import classNames from 'classnames';
 
 type Props = {
   total: number;
   perPage: number;
-  currentPage?: number;
-  onPageChange: (page: number) => void;
+  currentPage: number;
+  getPageLink: (page: number) => string;
 };
 
 export const PaginationProduct: React.FC<Props> = ({
   total,
   perPage,
-  currentPage = 1,
-  onPageChange,
+  currentPage,
+  getPageLink,
 }) => {
+  const navigate = useNavigate();
   const numOfPages = Math.ceil(total / perPage);
-  const disabledPrev = currentPage === 1;
-  const disabledNext = currentPage === numOfPages;
-
-  const handlePrevPage = () => {
-    if (!disabledPrev) {
-      onPageChange(currentPage - 1);
-    }
-  };
-
-  const handleNextPage = () => {
-    if (!disabledNext) {
-      onPageChange(currentPage + 1);
-    }
-  };
 
   return (
     <>
       <button
+        type="button"
         className="pagination--btn-prev"
-        disabled={disabledPrev}
-        onClick={handlePrevPage}
+        aria-label="Previous page"
+        disabled={currentPage === 1}
+        onClick={() => navigate(getPageLink(currentPage - 1))}
       >
         <svg className="icon icon-nav">
           <use href="img/icons.svg#icon-arrow-left"></use>
         </svg>
       </button>
       {getNumbers(1, numOfPages).map(num => (
-        <NavLink
+        <Link
           className={classNames('pagination__number', {
             'is-active-page': num === currentPage,
           })}
-          to={`#${num}`}
+          aria-current={num === currentPage ? 'page' : undefined}
+          to={getPageLink(num)}
           key={num}
-          onClick={() => onPageChange(num)}
         >
           {num}
-        </NavLink>
+        </Link>
       ))}
       <button
+        type="button"
         className="pagination--btn-next"
-        disabled={disabledNext}
-        onClick={handleNextPage}
+        aria-label="Next page"
+        disabled={currentPage === numOfPages}
+        onClick={() => navigate(getPageLink(currentPage + 1))}
       >
         <svg className="icon icon-nav">
           <use href="img/icons.svg#icon-arrow-right"></use>

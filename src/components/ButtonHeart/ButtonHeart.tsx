@@ -28,6 +28,7 @@ export const ButtonHeart: React.FC<Props> = ({ productId }) => {
         'added-to-fav': isAdded,
       })}
       onClick={addToFav}
+      aria-label={isAdded ? 'Remove from favourites' : 'Add to favourites'}
     >
       <svg
         className={classNames('icon icon-heart', {

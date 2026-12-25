@@ -27,12 +27,20 @@ export const NewModels: React.FC = () => {
       <div className="newmodels__header">
         <h3 className="newmodels__header--title">Brand new models</h3>
         <div className="newmodels__header--buttons newmodels-swiper-btn">
-          <button className="newmodels-swiper-btn__prev">
+          <button
+            type="button"
+            className="newmodels-swiper-btn__prev"
+            aria-label="Previous products"
+          >
             <svg className="icon icon-nav">
               <use href="img/icons.svg#icon-arrow-left"></use>
             </svg>
           </button>
-          <button className="newmodels-swiper-btn__next">
+          <button
+            type="button"
+            className="newmodels-swiper-btn__next"
+            aria-label="Next products"
+          >
             <svg className="icon icon-nav">
               <use href="img/icons.svg#icon-arrow-right"></use>
             </svg>

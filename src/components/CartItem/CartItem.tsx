@@ -24,6 +24,7 @@ export const CartItem: React.FC<Props> = ({ product }) => {
           type="button"
           className="cart-card__descr--btn"
           onClick={clearItem}
+          aria-label={`Remove ${name}`}
         >
           <svg className="icon icon-delete">
             <use href="img/icons.svg#icon-close"></use>
@@ -38,6 +39,7 @@ export const CartItem: React.FC<Props> = ({ product }) => {
             type="button"
             className="store-buttons__btn"
             onClick={takeItem}
+            aria-label={`One ${name} less`}
             disabled={disabledBtn}
           >
             <svg className="icon icon-minus">
@@ -49,6 +51,7 @@ export const CartItem: React.FC<Props> = ({ product }) => {
             type="button"
             className="store-buttons__btn"
             onClick={addItem}
+            aria-label={`One ${name} more`}
           >
             <svg className="icon icon-plus">
               <use href="img/icons.svg#icon-plus"></use>

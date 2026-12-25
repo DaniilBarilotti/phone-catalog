@@ -404,6 +404,16 @@
   }
 }
 
+.thumbnail-button {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+}
+
 .thumbnail-picture {
   width: auto;
   height: 100%;
@@ -434,6 +444,11 @@
     width: 32px;
     height: 32px;
     border-radius: 50px;
+    background-color: #3b3e4a;
+
+    &.selected {
+      background-color: $white;
+    }
 
     &--in {
       width: 30px;
